@@ -1,0 +1,44 @@
+name: OIPS Conformance & Hygiene
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify DCO sign-off on commits
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+          git log --no-merges --format="%H %B" "$RANGE" | awk '
+            /^[0-9a-f]{40} / {
+              if (sha != "" && !signed) { print "Missing Signed-off-by in " sha; exit 1 }
+              sha = $1; signed = 0
+            }
+            /^Signed-off-by: .+ <.+@.+>$/ { signed = 1 }
+            END { if (sha != "" && !signed) { print "Missing Signed-off-by in " sha; exit 1 } }
+          '
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install conformance dependencies
+        run: python -m pip install --upgrade pip jsonschema pytest
+
+      - name: Run OIPS conformance test suite
+        run: pytest -q conformance/tests
