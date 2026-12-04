@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oips.dev/schemas/v1/signal-projection.schema.json",
+  "title": "OIPS Signal Projection v1",
+  "description": "SignalProjectionV1: the fail-closed projection of one typed System 1 decision into the canonical routing signal vocabulary, and the static signal map that produces it. An uncertain outcome never claims progress.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/signalProjection"
+    },
+    {
+      "$ref": "#/$defs/signalMap"
+    }
+  ],
+  "$defs": {
+    "routingSignal": {
+      "enum": [
+        "exploration",
+        "write",
+        "test-passed",
+        "test-failed",
+        "tool-error",
+        "no-progress",
+        "critical-error",
+        "context-pressure"
+      ]
+    },
+    "progressSignal": {
+      "description": "The signals that claim progress. Only they can move a task to the efficient target.",
+      "enum": [
+        "write",
+        "test-passed"
+      ]
+    },
+    "projectedSignals": {
+      "description": "A producer emits at most 8 distinct signals per projection.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/routingSignal"
+      }
+    },
+    "questionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "\\S"
+    },
+    "signalProjection": {
+      "description": "One projected decision. If status is uncertain, signals MUST NOT contain write or test-passed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "signals"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "selected",
+            "uncertain"
+          ]
+        },
+        "signals": {
+          "$ref": "#/$defs/projectedSignals"
+        },
+        "question_id": {
+          "$ref": "#/$defs/questionId"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "uncertain"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "signals": {
+            "not": {
+              "contains": {
+                "$ref": "#/$defs/progressSignal"
+              }
+            }
+          }
+        }
+      }
+    },
+    "signalMap": {
+      "description": "Static, hash-pinned mapping from the selected label of one question to canonical signals. on_uncertain MUST NOT contain a progress signal. A selected label with no entry projects on_uncertain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "question_id",
+        "on_selected",
+        "on_uncertain"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "question_id": {
+          "$ref": "#/$defs/questionId"
+        },
+        "on_selected": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/projectedSignals"
+          }
+        },
+        "on_uncertain": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/projectedSignals"
+            },
+            {
+              "not": {
+                "contains": {
+                  "$ref": "#/$defs/progressSignal"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

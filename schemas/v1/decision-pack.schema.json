@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oips.dev/schemas/v1/decision-pack.schema.json",
+  "title": "OIPS Decision Pack v1",
+  "description": "DecisionPackV1: a versioned, hash-pinnable bundle of typed questions, default confidence controls, calibration binding, and an optional fail-closed signal map. The serialized pack MUST NOT exceed 131072 bytes. The keys of default_controls MUST equal the keys of questions; a conformance runner checks that rule outside this schema.",
+  "$ref": "#/$defs/decisionPack",
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonBlankText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidenceControls": {
+      "description": "Thresholds on a probability distribution. Effective controls are the per-field maximum of the pack default, the caller value, and the fitted value. A caller can only tighten them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_top_probability",
+        "minimum_margin"
+      ],
+      "properties": {
+        "minimum_top_probability": {
+          "$ref": "#/$defs/probability"
+        },
+        "minimum_margin": {
+          "$ref": "#/$defs/probability"
+        }
+      }
+    },
+    "choiceOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "description": {
+          "$ref": "#/$defs/nonBlankText"
+        }
+      }
+    },
+    "scoreLevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "description": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "value": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        }
+      }
+    },
+    "choiceQuestion": {
+      "description": "Choose one label. Label ids MUST be unique.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "instructions",
+        "options"
+      ],
+      "properties": {
+        "type": {
+          "const": "choice"
+        },
+        "instructions": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/choiceOption"
+          }
+        }
+      }
+    },
+    "scoreQuestion": {
+      "description": "Choose one ordered level. Level values MUST be strictly increasing and label ids MUST be unique.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "instructions",
+        "levels"
+      ],
+      "properties": {
+        "type": {
+          "const": "score"
+        },
+        "instructions": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/scoreLevel"
+          }
+        }
+      }
+    },
+    "yesNoQuestion": {
+      "description": "Binary question. Its labels are no and yes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "instructions"
+      ],
+      "properties": {
+        "type": {
+          "const": "yes_no"
+        },
+        "instructions": {
+          "$ref": "#/$defs/nonBlankText"
+        }
+      }
+    },
+    "question": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/choiceQuestion"
+        },
+        {
+          "$ref": "#/$defs/scoreQuestion"
+        },
+        {
+          "$ref": "#/$defs/yesNoQuestion"
+        }
+      ]
+    },
+    "decisionPack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "pack_id",
+        "description",
+        "default_controls",
+        "questions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "pack_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/nonBlankText"
+            },
+            {
+              "maxLength": 1024
+            }
+          ]
+        },
+        "model_identity_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "calibration_fit_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "allow_uncalibrated": {
+          "type": "boolean",
+          "default": false
+        },
+        "default_controls": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/confidenceControls"
+          }
+        },
+        "questions": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "signal_map": {
+          "$ref": "signal-projection.schema.json#/$defs/signalMap"
+        }
+      },
+      "if": {
+        "properties": {
+          "allow_uncalibrated": {
+            "const": true
+          }
+        },
+        "required": [
+          "allow_uncalibrated"
+        ]
+      },
+      "else": {
+        "required": [
+          "calibration_fit_sha256"
+        ]
+      }
+    }
+  }
+}

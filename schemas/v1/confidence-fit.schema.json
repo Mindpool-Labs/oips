@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oips.dev/schemas/v1/confidence-fit.schema.json",
+  "title": "OIPS Confidence Fit and Release Acceptance v1",
+  "description": "ConfidenceFitV1 (a fixed-model calibration fit and its threshold selection), ReleaseAcceptanceV1 (a digest-bound operator acceptance of one release and one fit), and the engine quality status that reports quality_accepted. A fit never claims accepted quality. quality_accepted is true only while a verified ReleaseAcceptanceV1 binds the loaded release and the exact fit bytes.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/confidenceFit"
+    },
+    {
+      "$ref": "#/$defs/releaseAcceptance"
+    },
+    {
+      "$ref": "#/$defs/engineQualityStatus"
+    }
+  ],
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableSha256Hex": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nonBlankText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "nullableProbability": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/probability"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableNonNegativeInteger": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "confidenceControls": {
+      "$ref": "decision-pack.schema.json#/$defs/confidenceControls"
+    },
+    "calibrationModel": {
+      "description": "Exact scoring identity that calibration binds. score_format names the scoring method; marker-choice-v1 is the canonical single-token marker method.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "revision",
+        "weights_sha256",
+        "tokenizer_sha256",
+        "template_sha256",
+        "system_sha256",
+        "input_format",
+        "score_format",
+        "tokenizer_version",
+        "runtime",
+        "device",
+        "precision",
+        "cpu_backend"
+      ],
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "revision": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "weights_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "tokenizer_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "template_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "system_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "training_manifest_sha256": {
+          "$ref": "#/$defs/nullableSha256Hex"
+        },
+        "input_format": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "score_format": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "tokenizer_version": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "runtime": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "device": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "precision": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "cpu_backend": {
+          "$ref": "#/$defs/nonBlankText"
+        }
+      }
+    },
+    "temperatureFit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temperature",
+        "observations",
+        "before_nll",
+        "after_nll",
+        "at_bound"
+      ],
+      "properties": {
+        "temperature": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "before_nll": {
+          "type": "number",
+          "minimum": 0
+        },
+        "after_nll": {
+          "type": "number",
+          "minimum": 0
+        },
+        "at_bound": {
+          "type": "boolean"
+        }
+      }
+    },
+    "calibrationArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "split",
+        "model",
+        "digest_encoding",
+        "calibration_cases_sha256",
+        "scores_sha256",
+        "temperatures"
+      ],
+      "properties": {
+        "format": {
+          "const": "calibration-v1"
+        },
+        "split": {
+          "const": "calibration"
+        },
+        "model": {
+          "$ref": "#/$defs/calibrationModel"
+        },
+        "digest_encoding": {
+          "const": "compact-json-v1"
+        },
+        "calibration_cases_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "scores_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "temperatures": {
+          "description": "One fit per decision mode.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choice",
+            "score",
+            "yes_no"
+          ],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/temperatureFit"
+            },
+            "score": {
+              "$ref": "#/$defs/temperatureFit"
+            },
+            "yes_no": {
+              "$ref": "#/$defs/temperatureFit"
+            }
+          }
+        }
+      }
+    },
+    "thresholdRequirements": {
+      "description": "minimum_selective_accuracy is often the economic break-even p* = R / (1 + R).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_selective_accuracy",
+        "minimum_coverage"
+      ],
+      "properties": {
+        "minimum_selective_accuracy": {
+          "$ref": "#/$defs/probability"
+        },
+        "minimum_coverage": {
+          "$ref": "#/$defs/probability"
+        }
+      }
+    },
+    "thresholdGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "dataset",
+        "hard_targets",
+        "soft_targets",
+        "hard_target_families",
+        "selected",
+        "correct",
+        "coverage",
+        "selective_accuracy"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "public",
+            "synthetic"
+          ]
+        },
+        "dataset": {
+          "$ref": "#/$defs/nonBlankText"
+        },
+        "hard_targets": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "soft_targets": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "hard_target_families": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "selected": {
+          "$ref": "#/$defs/nullableNonNegativeInteger"
+        },
+        "correct": {
+          "$ref": "#/$defs/nullableNonNegativeInteger"
+        },
+        "coverage": {
+          "$ref": "#/$defs/nullableProbability"
+        },
+        "selective_accuracy": {
+          "$ref": "#/$defs/nullableProbability"
+        }
+      }
+    },
+    "modeThresholds": {
+      "description": "Fitted controls, or a failure reason when no pair satisfies every hard-target group.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controls",
+        "failure",
+        "groups"
+      ],
+      "properties": {
+        "controls": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/confidenceControls"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/thresholdGroup"
+          }
+        }
+      }
+    },
+    "thresholdSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "split",
+        "model",
+        "calibration_artifact_sha256",
+        "requirements",
+        "search",
+        "feasible",
+        "modes"
+      ],
+      "properties": {
+        "format": {
+          "const": "confidence-selection-v1"
+        },
+        "split": {
+          "const": "calibration"
+        },
+        "model": {
+          "$ref": "#/$defs/calibrationModel"
+        },
+        "calibration_artifact_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "requirements": {
+          "$ref": "#/$defs/thresholdRequirements"
+        },
+        "search": {
+          "const": "observed-probability-margin-v1"
+        },
+        "feasible": {
+          "type": "boolean"
+        },
+        "modes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choice",
+            "score",
+            "yes_no"
+          ],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/modeThresholds"
+            },
+            "score": {
+              "$ref": "#/$defs/modeThresholds"
+            },
+            "yes_no": {
+              "$ref": "#/$defs/modeThresholds"
+            }
+          }
+        }
+      }
+    },
+    "confidenceFit": {
+      "description": "ConfidenceFitV1. quality_accepted is always false: a fit never claims accepted quality.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "quality_accepted",
+        "calibration",
+        "selection"
+      ],
+      "properties": {
+        "format": {
+          "const": "confidence-fit-v1"
+        },
+        "quality_accepted": {
+          "const": false
+        },
+        "calibration": {
+          "$ref": "#/$defs/calibrationArtifact"
+        },
+        "selection": {
+          "$ref": "#/$defs/thresholdSelection"
+        }
+      }
+    },
+    "acceptanceGateSummary": {
+      "description": "Frozen gates on the reserved final-test split. Every bound is a floor or a ceiling that an acceptance MUST pass.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "point_estimate_pilot_passed",
+        "test_cases",
+        "min_group_selective_accuracy",
+        "min_group_coverage",
+        "min_option_order_agreement",
+        "max_option_order_mean_tv",
+        "critical_error_false_confident"
+      ],
+      "properties": {
+        "point_estimate_pilot_passed": {
+          "const": true
+        },
+        "test_cases": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "min_group_selective_accuracy": {
+          "type": "number",
+          "minimum": 0.95,
+          "maximum": 1
+        },
+        "min_group_coverage": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1
+        },
+        "min_option_order_agreement": {
+          "type": "number",
+          "minimum": 0.98,
+          "maximum": 1
+        },
+        "max_option_order_mean_tv": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.02
+        },
+        "critical_error_false_confident": {
+          "const": 0
+        }
+      }
+    },
+    "releaseAcceptance": {
+      "description": "ReleaseAcceptanceV1. Digests bind the exact release manifest bytes, the weight identity, and the exact fit bytes. The artifact carries no signature: it proves what it names, not who wrote it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "release_manifest_sha256",
+        "weights_sha256",
+        "fit_sha256",
+        "test_cases_sha256",
+        "heldout_report_sha256",
+        "track_a_gates_sha256",
+        "track_a_summary"
+      ],
+      "properties": {
+        "format": {
+          "const": "release-acceptance-v1"
+        },
+        "release_manifest_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "weights_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "fit_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "test_cases_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "heldout_report_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "track_a_gates_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "track_a_summary": {
+          "$ref": "#/$defs/acceptanceGateSummary"
+        }
+      }
+    },
+    "engineQualityStatus": {
+      "description": "The quality fields of a System 1 engine health report. The object is extensible. quality_accepted true requires calibrated true, a fit digest, and acceptance_sha256. quality_accepted false forbids acceptance_sha256. A health report never carries a reserved artifact format, so a malformed fit or acceptance cannot match this branch.",
+      "type": "object",
+      "required": [
+        "ready",
+        "calibrated",
+        "quality_accepted"
+      ],
+      "properties": {
+        "format": {
+          "not": {
+            "enum": [
+              "confidence-fit-v1",
+              "release-acceptance-v1"
+            ]
+          }
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "calibrated": {
+          "type": "boolean"
+        },
+        "quality_accepted": {
+          "type": "boolean"
+        },
+        "model_identity_sha256": {
+          "$ref": "#/$defs/nullableSha256Hex"
+        },
+        "calibration_fit_sha256": {
+          "$ref": "#/$defs/nullableSha256Hex"
+        },
+        "acceptance_sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "quality_accepted": {
+                "const": true
+              }
+            },
+            "required": [
+              "quality_accepted"
+            ]
+          },
+          "then": {
+            "required": [
+              "acceptance_sha256",
+              "calibration_fit_sha256"
+            ],
+            "properties": {
+              "calibrated": {
+                "const": true
+              },
+              "calibration_fit_sha256": {
+                "$ref": "#/$defs/sha256Hex"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "acceptance_sha256"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "calibrated": {
+                "const": true
+              }
+            },
+            "required": [
+              "calibrated"
+            ]
+          },
+          "then": {
+            "required": [
+              "calibration_fit_sha256"
+            ],
+            "properties": {
+              "calibration_fit_sha256": {
+                "$ref": "#/$defs/sha256Hex"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "calibration_fit_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2733 @@
+{
+  "format": "oips-conformance-vectors-v1",
+  "oips_version": "1.0.0-draft",
+  "note": "Synthetic conformance vectors. They contain no credentials, prompts, or responses. Every digest is SHA-256 over a fixed synthetic label or over the canonical JSON of another vector document.",
+  "vectors": [
+    {
+      "id": "OIPS-TC-001",
+      "profile": "placement-engine",
+      "schema": "placement-decision.schema.json",
+      "expect_valid": true,
+      "description": "A content-free PlacementDecisionV1 request and its advisory-only response validate. The responses include a placed decision, a stage decision on the efficient target, and an unplaceable decision with an explicit reason.",
+      "invariants": [
+        "advisory-only"
+      ],
+      "live_check": "certify-placement LIVE-P01, LIVE-P02, LIVE-P-GOLDEN-*",
+      "payload": [
+        {
+          "case": "plain-request",
+          "schema": "placement-decision.schema.json#/$defs/placementRequest",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ]
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          }
+        },
+        {
+          "case": "plain-response",
+          "schema": "placement-decision.schema.json#/$defs/placementResponse",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:fb29facee448625ca3cecfde4d9114f4aa5d6802f56ec1731b601a31bbf52629",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "mechanical",
+            "floor": 0.3,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama",
+              "public/mini",
+              "public/frontier"
+            ],
+            "recommended_supply_id": "public/mini",
+            "recommended_est_cost_usd": 0.005000000000000001,
+            "unplaceable_reason": null,
+            "stage_decision": null,
+            "authority": "advisory-only"
+          }
+        },
+        {
+          "case": "stage-request",
+          "schema": "placement-decision.schema.json#/$defs/placementRequest",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/chat/completions",
+              "team": "payments",
+              "environment": "prod"
+            },
+            "protocol": "chat-completions",
+            "est_input_tokens": 12000,
+            "est_output_tokens": 800,
+            "stage": {
+              "route_id": "chat-stage",
+              "task_id": "ci-triage-42",
+              "step_id": 2,
+              "signals": [
+                "write"
+              ],
+              "context_tokens": 12000
+            }
+          }
+        },
+        {
+          "case": "stage-response-efficient",
+          "schema": "placement-decision.schema.json#/$defs/placementResponse",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:db70a8d9cfa1f14b480d87c14b311443ea7da83fdf1b247da02510bf5a1e33f9",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "heavy-lifting",
+            "floor": 0.55,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama",
+              "public/mini",
+              "public/frontier"
+            ],
+            "recommended_supply_id": "local/qwen",
+            "recommended_est_cost_usd": 0.00512,
+            "unplaceable_reason": null,
+            "stage_decision": {
+              "target": "efficient",
+              "selected_supply_id": "local/qwen",
+              "policy_feasible": true,
+              "reason": "recent-progress",
+              "state_digest": "sha256:27129ce1726839c2c535aa27bddcb3fefe4158f416c5df7d1bcf936dc229aea3",
+              "task_ref": "hmac-sha256:9877784f75fcdbc8375e3d7f7539f84db1333416b74aad1b446a50bb9a2a5a08"
+            },
+            "authority": "advisory-only"
+          }
+        },
+        {
+          "case": "unplaceable-response",
+          "schema": "placement-decision.schema.json#/$defs/placementResponse",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:ff334ba648490f3e78c4d7bf304c1677890b8fb9879b861603e68fa71be6d240",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "judgment",
+            "floor": 0.85,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama"
+            ],
+            "recommended_supply_id": null,
+            "recommended_est_cost_usd": null,
+            "unplaceable_reason": "no-supply-clears-floor",
+            "stage_decision": null,
+            "authority": "advisory-only"
+          }
+        },
+        {
+          "case": "request-with-key-digest",
+          "schema": "placement-decision.schema.json#/$defs/placementRequest",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "api_key_digest": "sha256:4841b30f078e274858366a696464ae7bc7805348ca193e405595d1cb9f554262"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-002",
+      "profile": "placement-engine",
+      "schema": "placement-decision.schema.json#/$defs/placementRequest",
+      "expect_valid": false,
+      "description": "A PlacementDecisionV1 request that carries a raw API key MUST be rejected: the workload has no raw-key field, and api_key_digest accepts only a lowercase sha256: digest.",
+      "live_check": "certify-placement LIVE-P03, LIVE-P04",
+      "payload": [
+        {
+          "case": "raw-api-key-field",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "api_key": "oips-synthetic-raw-key-0000000000000000"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          },
+          "reason": "additional property 'api_key' is not allowed"
+        },
+        {
+          "case": "raw-key-in-digest-field",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "api_key_digest": "oips-synthetic-raw-key-0000000000000000"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          },
+          "reason": "does not match pattern ^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "case": "uppercase-digest",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "api_key_digest": "sha256:8254C329A92850F6D539DD376F4816EE2764517DA5E0235514AF433164480D7A"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          },
+          "reason": "does not match pattern ^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "case": "digest-with-trailing-newline",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "api_key_digest": "sha256:8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a\n"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          },
+          "reason": "does not match pattern ^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "case": "authorization-header-copied",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ],
+              "authorization": "Bearer oips-synthetic-raw-key-0000000000000000"
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0
+          },
+          "reason": "additional property 'authorization' is not allowed"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-003",
+      "profile": "placement-engine",
+      "schema": "placement-decision.schema.json#/$defs/placementResponse",
+      "expect_valid": false,
+      "description": "A PlacementDecisionV1 response that claims any authority other than advisory-only MUST be rejected. A response without the authority field is also rejected.",
+      "payload": [
+        {
+          "case": "authority-enforced",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:fb29facee448625ca3cecfde4d9114f4aa5d6802f56ec1731b601a31bbf52629",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "mechanical",
+            "floor": 0.3,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama",
+              "public/mini",
+              "public/frontier"
+            ],
+            "recommended_supply_id": "public/mini",
+            "recommended_est_cost_usd": 0.005000000000000001,
+            "unplaceable_reason": null,
+            "stage_decision": null,
+            "authority": "enforced"
+          },
+          "reason": "expected const \"advisory-only\", got \"enforced\""
+        },
+        {
+          "case": "authority-missing",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:fb29facee448625ca3cecfde4d9114f4aa5d6802f56ec1731b601a31bbf52629",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "mechanical",
+            "floor": 0.3,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama",
+              "public/mini",
+              "public/frontier"
+            ],
+            "recommended_supply_id": "public/mini",
+            "recommended_est_cost_usd": 0.005000000000000001,
+            "unplaceable_reason": null,
+            "stage_decision": null
+          },
+          "reason": "missing required property 'authority'"
+        },
+        {
+          "case": "authority-enforced-at-root",
+          "schema": "placement-decision.schema.json",
+          "document": {
+            "schema_version": 1,
+            "decision_id": "sha256:fb29facee448625ca3cecfde4d9114f4aa5d6802f56ec1731b601a31bbf52629",
+            "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+            "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+            "task_class": "mechanical",
+            "floor": 0.3,
+            "feasible_supply_ids": [
+              "local/qwen",
+              "vpc/llama",
+              "public/mini",
+              "public/frontier"
+            ],
+            "recommended_supply_id": "public/mini",
+            "recommended_est_cost_usd": 0.005000000000000001,
+            "unplaceable_reason": null,
+            "stage_decision": null,
+            "authority": "enforced"
+          },
+          "reason": "expected const \"advisory-only\""
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-004",
+      "profile": "placement-engine",
+      "schema": "stage-routing.schema.json",
+      "check": "cache-guard",
+      "expect_valid": true,
+      "description": "A valid CacheGuardV1 and the RoutingOutcome it produces. Guard checks run in a fixed order: switch budget, dwell floor, context-token cap. A missing context token count fails closed when a cap is set. Staying on a warm efficient target is not a switch.",
+      "invariants": [
+        "cache-guard-precedence"
+      ],
+      "payload": [
+        {
+          "case": "budget-before-dwell-and-context",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 1,
+                "min_dwell_steps": 5,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": 1,
+              "context_tokens": 11
+            },
+            "expected": {
+              "target": "capable",
+              "reason": "switch-budget-exhausted"
+            }
+          }
+        },
+        {
+          "case": "dwell-before-context",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 2,
+                "min_dwell_steps": 5,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": 1,
+              "context_tokens": 11
+            },
+            "expected": {
+              "target": "capable",
+              "reason": "switch-dwell-active"
+            }
+          }
+        },
+        {
+          "case": "context-cap-last",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 2,
+                "min_dwell_steps": 1,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": 1,
+              "context_tokens": 11
+            },
+            "expected": {
+              "target": "capable",
+              "reason": "switch-context-too-large"
+            }
+          }
+        },
+        {
+          "case": "missing-context-fails-closed",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 2,
+                "min_dwell_steps": 1,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 0,
+              "steps_since_efficient": null,
+              "context_tokens": null
+            },
+            "expected": {
+              "target": "capable",
+              "reason": "switch-context-too-large"
+            }
+          }
+        },
+        {
+          "case": "context-at-cap-switches",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 2,
+                "min_dwell_steps": 1,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 0,
+              "steps_since_efficient": null,
+              "context_tokens": 10
+            },
+            "expected": {
+              "target": "efficient",
+              "reason": "recent-progress"
+            }
+          }
+        },
+        {
+          "case": "no-cap-switches",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 2,
+                "min_dwell_steps": 3
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": 3,
+              "context_tokens": null
+            },
+            "expected": {
+              "target": "efficient",
+              "reason": "recent-progress"
+            }
+          }
+        },
+        {
+          "case": "warm-stay-is-not-a-switch",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 1,
+                "min_dwell_steps": 5,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": null,
+              "context_tokens": 50,
+              "prior_efficient": true,
+              "prior_candidate_dispatched": true
+            },
+            "expected": {
+              "target": "efficient",
+              "reason": "recent-progress"
+            }
+          }
+        },
+        {
+          "case": "cold-stay-pays-reload",
+          "document": {
+            "input": {
+              "guard": {
+                "max_switches_per_task": 1,
+                "min_dwell_steps": 5,
+                "max_switch_context_tokens": 10
+              },
+              "prior_switches": 1,
+              "steps_since_efficient": null,
+              "context_tokens": 50,
+              "prior_efficient": true,
+              "prior_candidate_dispatched": false
+            },
+            "expected": {
+              "target": "capable",
+              "reason": "switch-context-too-large"
+            }
+          }
+        }
+      ],
+      "schema_documents": [
+        {
+          "case": "guard-full",
+          "schema": "stage-routing.schema.json#/$defs/stageCacheGuard",
+          "document": {
+            "max_switches_per_task": 2,
+            "min_dwell_steps": 3,
+            "max_switch_context_tokens": 64000,
+            "min_break_even_steps": 4
+          }
+        },
+        {
+          "case": "guard-minimal",
+          "schema": "stage-routing.schema.json",
+          "document": {
+            "max_switches_per_task": 1,
+            "min_dwell_steps": 1
+          }
+        },
+        {
+          "case": "outcome-efficient",
+          "schema": "stage-routing.schema.json",
+          "document": {
+            "target": "efficient",
+            "reason": "recent-progress"
+          }
+        },
+        {
+          "case": "outcome-budget",
+          "schema": "stage-routing.schema.json",
+          "document": {
+            "target": "capable",
+            "reason": "switch-budget-exhausted"
+          }
+        },
+        {
+          "case": "retention-compact",
+          "schema": "stage-routing.schema.json",
+          "document": {
+            "mode": "compact-lru-ttl",
+            "idle_task_ttl_ms": 86400000,
+            "compact_at_segment_ratio_ppm": 750000
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-005",
+      "profile": "placement-engine",
+      "schema": "stage-routing.schema.json",
+      "expect_valid": false,
+      "description": "A CacheGuardV1 outside its bounds, an unknown routing signal, or an incoherent RoutingOutcome MUST be rejected.",
+      "live_check": "certify-placement LIVE-P07",
+      "payload": [
+        {
+          "case": "zero-switch-budget",
+          "schema": "stage-routing.schema.json#/$defs/stageCacheGuard",
+          "document": {
+            "max_switches_per_task": 0,
+            "min_dwell_steps": 3
+          },
+          "reason": "0 is less than minimum 1"
+        },
+        {
+          "case": "dwell-above-64",
+          "schema": "stage-routing.schema.json#/$defs/stageCacheGuard",
+          "document": {
+            "max_switches_per_task": 2,
+            "min_dwell_steps": 65
+          },
+          "reason": "65 is greater than maximum 64"
+        },
+        {
+          "case": "context-cap-zero",
+          "schema": "stage-routing.schema.json#/$defs/stageCacheGuard",
+          "document": {
+            "max_switches_per_task": 2,
+            "min_dwell_steps": 3,
+            "max_switch_context_tokens": 0
+          },
+          "reason": "0 is less than minimum 1"
+        },
+        {
+          "case": "unknown-signal",
+          "schema": "stage-routing.schema.json#/$defs/signalProjectionEnvelope",
+          "document": {
+            "status": "selected",
+            "signals": [
+              "deploy"
+            ]
+          },
+          "reason": "value \"deploy\" is not one of the enum values"
+        },
+        {
+          "case": "unknown-signal-in-placement-stage",
+          "schema": "placement-decision.schema.json#/$defs/placementRequest",
+          "document": {
+            "schema_version": 1,
+            "workload": {
+              "route": "/v1/embeddings",
+              "app": "search-indexer",
+              "tags": [
+                "batch"
+              ]
+            },
+            "protocol": "embeddings",
+            "est_input_tokens": 50000,
+            "est_output_tokens": 0,
+            "stage": {
+              "route_id": "chat-stage",
+              "task_id": "t-1",
+              "step_id": 1,
+              "signals": [
+                "merge-ready"
+              ]
+            }
+          },
+          "reason": "value \"merge-ready\" is not one of the enum values"
+        },
+        {
+          "case": "efficient-without-progress",
+          "schema": "stage-routing.schema.json#/$defs/routingOutcome",
+          "document": {
+            "target": "efficient",
+            "reason": "default-capable"
+          },
+          "reason": "expected const \"recent-progress\""
+        },
+        {
+          "case": "capable-claims-progress",
+          "schema": "stage-routing.schema.json#/$defs/routingOutcome",
+          "document": {
+            "target": "capable",
+            "reason": "recent-progress"
+          },
+          "reason": "forbidden 'not' schema"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-006",
+      "profile": "system1-engine",
+      "schema": "signal-projection.schema.json",
+      "check": "signal-projection",
+      "expect_valid": true,
+      "description": "Valid SignalProjectionV1 documents: a selected decision projects [\"write\"] and an uncertain decision projects [\"exploration\"]. The reference projection through a static signal map yields the same documents, and an unmapped label fails closed to on_uncertain.",
+      "payload": [
+        {
+          "case": "selected-edit-writes",
+          "document": {
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "step_kind",
+              "on_selected": {
+                "edit": [
+                  "write"
+                ],
+                "tests-green": [
+                  "test-passed"
+                ],
+                "investigate": [
+                  "exploration"
+                ],
+                "stuck": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "exploration"
+              ]
+            },
+            "decision": {
+              "status": "selected",
+              "label": "edit"
+            },
+            "expected": {
+              "status": "selected",
+              "signals": [
+                "write"
+              ],
+              "question_id": "step_kind"
+            }
+          }
+        },
+        {
+          "case": "uncertain-explores",
+          "document": {
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "step_kind",
+              "on_selected": {
+                "edit": [
+                  "write"
+                ],
+                "tests-green": [
+                  "test-passed"
+                ],
+                "investigate": [
+                  "exploration"
+                ],
+                "stuck": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "exploration"
+              ]
+            },
+            "decision": {
+              "status": "uncertain",
+              "reason": "below_margin"
+            },
+            "expected": {
+              "status": "uncertain",
+              "signals": [
+                "exploration"
+              ],
+              "question_id": "step_kind"
+            }
+          }
+        },
+        {
+          "case": "unmapped-label-fails-closed",
+          "document": {
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "step_kind",
+              "on_selected": {
+                "edit": [
+                  "write"
+                ],
+                "tests-green": [
+                  "test-passed"
+                ],
+                "investigate": [
+                  "exploration"
+                ],
+                "stuck": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "exploration"
+              ]
+            },
+            "decision": {
+              "status": "selected",
+              "label": "other"
+            },
+            "expected": {
+              "status": "selected",
+              "signals": [
+                "exploration"
+              ],
+              "question_id": "step_kind"
+            }
+          }
+        }
+      ],
+      "schema_documents": [
+        {
+          "case": "selected-write",
+          "schema": "signal-projection.schema.json",
+          "document": {
+            "status": "selected",
+            "signals": [
+              "write"
+            ]
+          }
+        },
+        {
+          "case": "uncertain-exploration",
+          "schema": "signal-projection.schema.json",
+          "document": {
+            "status": "uncertain",
+            "signals": [
+              "exploration"
+            ]
+          }
+        },
+        {
+          "case": "uncertain-empty",
+          "schema": "signal-projection.schema.json",
+          "document": {
+            "status": "uncertain",
+            "signals": []
+          }
+        },
+        {
+          "case": "signal-map",
+          "schema": "signal-projection.schema.json",
+          "document": {
+            "schema_version": 1,
+            "question_id": "step_kind",
+            "on_selected": {
+              "edit": [
+                "write"
+              ],
+              "tests-green": [
+                "test-passed"
+              ],
+              "investigate": [
+                "exploration"
+              ],
+              "stuck": [
+                "no-progress"
+              ]
+            },
+            "on_uncertain": [
+              "exploration"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-007",
+      "profile": "system1-engine",
+      "schema": "signal-projection.schema.json",
+      "expect_valid": false,
+      "description": "Fail-closed violation: a SignalProjectionV1 with status uncertain that emits write MUST be rejected. A signal map whose on_uncertain emits write is also rejected.",
+      "live_check": "certify-system1 LIVE-S04",
+      "payload": [
+        {
+          "case": "uncertain-write",
+          "document": {
+            "status": "uncertain",
+            "signals": [
+              "write"
+            ]
+          },
+          "reason": "forbidden 'not' schema"
+        },
+        {
+          "case": "uncertain-write-among-others",
+          "schema": "signal-projection.schema.json#/$defs/signalProjection",
+          "document": {
+            "status": "uncertain",
+            "signals": [
+              "no-progress",
+              "write"
+            ],
+            "question_id": "step_kind"
+          },
+          "reason": "forbidden 'not' schema"
+        },
+        {
+          "case": "map-on-uncertain-write",
+          "schema": "signal-projection.schema.json#/$defs/signalMap",
+          "document": {
+            "schema_version": 1,
+            "question_id": "step_kind",
+            "on_selected": {
+              "edit": [
+                "write"
+              ],
+              "tests-green": [
+                "test-passed"
+              ],
+              "investigate": [
+                "exploration"
+              ],
+              "stuck": [
+                "no-progress"
+              ]
+            },
+            "on_uncertain": [
+              "write"
+            ]
+          },
+          "reason": "forbidden 'not' schema"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-008",
+      "profile": "system1-engine",
+      "schema": "signal-projection.schema.json",
+      "expect_valid": false,
+      "description": "Fail-closed violation: a SignalProjectionV1 with status uncertain that emits test-passed MUST be rejected. A signal map whose on_uncertain emits test-passed is also rejected.",
+      "live_check": "certify-system1 LIVE-S04",
+      "payload": [
+        {
+          "case": "uncertain-test-passed",
+          "document": {
+            "status": "uncertain",
+            "signals": [
+              "test-passed"
+            ]
+          },
+          "reason": "forbidden 'not' schema"
+        },
+        {
+          "case": "uncertain-test-passed-schema-def",
+          "schema": "signal-projection.schema.json#/$defs/signalProjection",
+          "document": {
+            "status": "uncertain",
+            "signals": [
+              "test-passed",
+              "exploration"
+            ]
+          },
+          "reason": "forbidden 'not' schema"
+        },
+        {
+          "case": "map-on-uncertain-test-passed",
+          "schema": "signal-projection.schema.json#/$defs/signalMap",
+          "document": {
+            "schema_version": 1,
+            "question_id": "step_kind",
+            "on_selected": {
+              "edit": [
+                "write"
+              ],
+              "tests-green": [
+                "test-passed"
+              ],
+              "investigate": [
+                "exploration"
+              ],
+              "stuck": [
+                "no-progress"
+              ]
+            },
+            "on_uncertain": [
+              "test-passed"
+            ]
+          },
+          "reason": "forbidden 'not' schema"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-009",
+      "profile": "system1-engine",
+      "schema": "decision-pack.schema.json",
+      "expect_valid": true,
+      "description": "A valid DecisionPackV1 with choice, score, and yes_no questions, default confidence controls for every question, a calibration binding, and a fail-closed signal map. An explicitly uncalibrated pack is also valid.",
+      "invariants": [
+        "decision-pack-semantics"
+      ],
+      "payload": [
+        {
+          "case": "calibrated-pack",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          }
+        },
+        {
+          "case": "explicitly-uncalibrated-pack",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "uncalibrated-dev-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "allow_uncalibrated": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-010",
+      "profile": "system1-engine",
+      "schema": "decision-pack.schema.json",
+      "expect_valid": false,
+      "description": "A DecisionPackV1 with a confidence threshold outside [0, 1], a missing required field, a missing calibration binding without allow_uncalibrated, controls that do not match the questions, or non-increasing score values MUST be rejected.",
+      "invariants": [
+        "decision-pack-semantics"
+      ],
+      "payload": [
+        {
+          "case": "threshold-above-one",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 1.5,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "1.5 is greater than maximum 1"
+        },
+        {
+          "case": "threshold-below-zero",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": -0.01
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "-0.01 is less than minimum 0"
+        },
+        {
+          "case": "missing-questions",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "missing required property 'questions'"
+        },
+        {
+          "case": "uncalibrated-without-opt-in",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "missing required property 'calibration_fit_sha256'"
+        },
+        {
+          "case": "controls-do-not-match-questions",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 3
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "default_controls keys must exactly match question ids"
+        },
+        {
+          "case": "score-values-not-increasing",
+          "document": {
+            "schema_version": 1,
+            "pack_id": "triage-ci-v1",
+            "description": "Classify a failed coding or CI check by likely root cause.",
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "3237d2284239673895ad756a230633143c5785aeb784a4146e582b03b9cee4d8",
+            "default_controls": {
+              "cause": {
+                "minimum_top_probability": 0.75,
+                "minimum_margin": 0.15
+              },
+              "severity": {
+                "minimum_top_probability": 0.6,
+                "minimum_margin": 0.1
+              },
+              "retry_safe": {
+                "minimum_top_probability": 0.8,
+                "minimum_margin": 0.2
+              }
+            },
+            "questions": {
+              "cause": {
+                "type": "choice",
+                "instructions": "Pick the most likely root cause of the failed check.",
+                "options": [
+                  {
+                    "id": "build",
+                    "description": "Source compilation or type defect."
+                  },
+                  {
+                    "id": "test",
+                    "description": "Test assertion or drift failure."
+                  },
+                  {
+                    "id": "environment",
+                    "description": "Missing prerequisite or toolchain error."
+                  },
+                  {
+                    "id": "dependency-policy",
+                    "description": "Policy, advisory, or lockfile gate."
+                  },
+                  {
+                    "id": "unclear",
+                    "description": "The cause is ambiguous."
+                  }
+                ]
+              },
+              "severity": {
+                "type": "score",
+                "instructions": "Rate the severity of the failure.",
+                "levels": [
+                  {
+                    "id": "low",
+                    "description": "Cosmetic.",
+                    "value": 1
+                  },
+                  {
+                    "id": "medium",
+                    "description": "Blocks one job.",
+                    "value": 2
+                  },
+                  {
+                    "id": "high",
+                    "description": "Blocks the release.",
+                    "value": 2
+                  }
+                ]
+              },
+              "retry_safe": {
+                "type": "yes_no",
+                "instructions": "Is an automatic retry safe?"
+              }
+            },
+            "signal_map": {
+              "schema_version": 1,
+              "question_id": "cause",
+              "on_selected": {
+                "build": [
+                  "test-failed"
+                ],
+                "test": [
+                  "test-failed"
+                ],
+                "environment": [
+                  "tool-error"
+                ],
+                "dependency-policy": [
+                  "critical-error"
+                ],
+                "unclear": [
+                  "no-progress"
+                ]
+              },
+              "on_uncertain": [
+                "no-progress"
+              ]
+            }
+          },
+          "reason": "score values must be strictly increasing"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-011",
+      "profile": "system1-engine",
+      "schema": "confidence-fit.schema.json",
+      "expect_valid": true,
+      "description": "A valid ConfidenceFitV1 (which always states quality_accepted false), a ReleaseAcceptanceV1 whose digests bind the exact fit bytes and weight identity, and an engine quality status with quality_accepted true that names the fit and acceptance digests. Digests are SHA-256 over the canonical JSON of each document (sorted keys, compact separators, UTF-8).",
+      "live_check": "certify-system1 LIVE-S01",
+      "payload": [
+        {
+          "case": "confidence-fit",
+          "schema": "confidence-fit.schema.json#/$defs/confidenceFit",
+          "document": {
+            "format": "confidence-fit-v1",
+            "quality_accepted": false,
+            "calibration": {
+              "format": "calibration-v1",
+              "split": "calibration",
+              "model": {
+                "model": "example-decision-model",
+                "revision": "r1",
+                "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+                "tokenizer_sha256": "5f97e3774c51edd1d63706c2ec3826c564a067794770cdab0f8c4797971cacf9",
+                "template_sha256": "5cde0f1298f41f7d1c8b907a36992a7a513225a2615bd6e307bf1a9149b06b40",
+                "system_sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+                "training_manifest_sha256": "33a970662c257c5bc70994b844279cd1a9821e2a1a2fa29ca2a6ec7ffaed3826",
+                "input_format": "single-question-json-label-v3",
+                "score_format": "marker-choice-v1",
+                "tokenizer_version": "1",
+                "runtime": "example-runtime",
+                "device": "cpu",
+                "precision": "q8_0",
+                "cpu_backend": "portable"
+              },
+              "digest_encoding": "compact-json-v1",
+              "calibration_cases_sha256": "197fca66f5c4c652eedbccf724add099601e67c0dc3e33f77c2eb2c5a4b2e021",
+              "scores_sha256": "a6235752ef51e86cdf1d56634948c32f75fe6a492e212797315ea43f5ecfa66e",
+              "temperatures": {
+                "choice": {
+                  "temperature": 1.4,
+                  "observations": 400,
+                  "before_nll": 0.62,
+                  "after_nll": 0.51,
+                  "at_bound": false
+                },
+                "score": {
+                  "temperature": 1.1,
+                  "observations": 400,
+                  "before_nll": 0.88,
+                  "after_nll": 0.85,
+                  "at_bound": false
+                },
+                "yes_no": {
+                  "temperature": 0.9,
+                  "observations": 400,
+                  "before_nll": 0.41,
+                  "after_nll": 0.4,
+                  "at_bound": false
+                }
+              }
+            },
+            "selection": {
+              "format": "confidence-selection-v1",
+              "split": "calibration",
+              "model": {
+                "model": "example-decision-model",
+                "revision": "r1",
+                "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+                "tokenizer_sha256": "5f97e3774c51edd1d63706c2ec3826c564a067794770cdab0f8c4797971cacf9",
+                "template_sha256": "5cde0f1298f41f7d1c8b907a36992a7a513225a2615bd6e307bf1a9149b06b40",
+                "system_sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+                "training_manifest_sha256": "33a970662c257c5bc70994b844279cd1a9821e2a1a2fa29ca2a6ec7ffaed3826",
+                "input_format": "single-question-json-label-v3",
+                "score_format": "marker-choice-v1",
+                "tokenizer_version": "1",
+                "runtime": "example-runtime",
+                "device": "cpu",
+                "precision": "q8_0",
+                "cpu_backend": "portable"
+              },
+              "calibration_artifact_sha256": "d10325950831468911dd6e74dcfaba0383fe01fbd1363dcc61cb487f8c91e953",
+              "requirements": {
+                "minimum_selective_accuracy": 0.95,
+                "minimum_coverage": 0.8
+              },
+              "search": "observed-probability-margin-v1",
+              "feasible": true,
+              "modes": {
+                "choice": {
+                  "controls": {
+                    "minimum_top_probability": 0.72,
+                    "minimum_margin": 0.18
+                  },
+                  "failure": null,
+                  "groups": [
+                    {
+                      "source_kind": "public",
+                      "dataset": "ci-failures",
+                      "hard_targets": 200,
+                      "soft_targets": 0,
+                      "hard_target_families": 40,
+                      "selected": 170,
+                      "correct": 165,
+                      "coverage": 0.85,
+                      "selective_accuracy": 0.9705882352941176
+                    }
+                  ]
+                },
+                "score": {
+                  "controls": {
+                    "minimum_top_probability": 0.66,
+                    "minimum_margin": 0.12
+                  },
+                  "failure": null,
+                  "groups": [
+                    {
+                      "source_kind": "public",
+                      "dataset": "ci-failures",
+                      "hard_targets": 200,
+                      "soft_targets": 0,
+                      "hard_target_families": 40,
+                      "selected": 170,
+                      "correct": 165,
+                      "coverage": 0.85,
+                      "selective_accuracy": 0.9705882352941176
+                    }
+                  ]
+                },
+                "yes_no": {
+                  "controls": {
+                    "minimum_top_probability": 0.81,
+                    "minimum_margin": 0.3
+                  },
+                  "failure": null,
+                  "groups": [
+                    {
+                      "source_kind": "public",
+                      "dataset": "ci-failures",
+                      "hard_targets": 200,
+                      "soft_targets": 0,
+                      "hard_target_families": 40,
+                      "selected": 170,
+                      "correct": 165,
+                      "coverage": 0.85,
+                      "selective_accuracy": 0.9705882352941176
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "case": "release-acceptance",
+          "schema": "confidence-fit.schema.json#/$defs/releaseAcceptance",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+            "fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "7a3b3573cac24bf3922c7294de56c9f17013da092bfcdb33fc663de934e9546e",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 0
+            }
+          }
+        },
+        {
+          "case": "quality-status",
+          "schema": "confidence-fit.schema.json#/$defs/engineQualityStatus",
+          "document": {
+            "ready": true,
+            "calibrated": true,
+            "quality_accepted": true,
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "acceptance_sha256": "342b6c8c9eff58bf5f8c19edc013ffc3726e1691e089bc4e47fdb88a27e2100a",
+            "loaded_packs": [
+              "triage-ci-v1"
+            ]
+          },
+          "invariants": [
+            "release-binding"
+          ]
+        },
+        {
+          "case": "quality-status-unaccepted",
+          "schema": "confidence-fit.schema.json",
+          "document": {
+            "ready": true,
+            "calibrated": true,
+            "quality_accepted": false,
+            "calibration_fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-012",
+      "profile": "system1-engine",
+      "schema": "confidence-fit.schema.json#/$defs/releaseAcceptance",
+      "expect_valid": false,
+      "description": "A ReleaseAcceptanceV1 with a malformed SHA-256 digest MUST be rejected: digests are exactly 64 lowercase hexadecimal characters with no prefix. A quality status that claims acceptance without an acceptance digest is also rejected.",
+      "payload": [
+        {
+          "case": "uppercase-fit-digest",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+            "fit_sha256": "B45DAEFDE484B3509168B5CFC3A6963447DE688AD082E69AB012E5B0CBC6440F",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "7a3b3573cac24bf3922c7294de56c9f17013da092bfcdb33fc663de934e9546e",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 0
+            }
+          },
+          "reason": "does not match pattern ^[0-9a-f]{64}$"
+        },
+        {
+          "case": "short-weights-digest",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2",
+            "fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "7a3b3573cac24bf3922c7294de56c9f17013da092bfcdb33fc663de934e9546e",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 0
+            }
+          },
+          "reason": "does not match pattern ^[0-9a-f]{64}$"
+        },
+        {
+          "case": "prefixed-manifest-digest",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "sha256:707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+            "fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "7a3b3573cac24bf3922c7294de56c9f17013da092bfcdb33fc663de934e9546e",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 0
+            }
+          },
+          "reason": "does not match pattern ^[0-9a-f]{64}$"
+        },
+        {
+          "case": "non-hex-gates-digest",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+            "fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 0
+            }
+          },
+          "reason": "does not match pattern ^[0-9a-f]{64}$"
+        },
+        {
+          "case": "false-confident-critical-error",
+          "document": {
+            "format": "release-acceptance-v1",
+            "release_manifest_sha256": "707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e",
+            "weights_sha256": "9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c",
+            "fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "test_cases_sha256": "703f9664142e868d9e2c32bf3a7fd5ffb6388a545ac4d3651f0c62ec7ffc768c",
+            "heldout_report_sha256": "8bc6959756d68f782296d30895e251bbc473b3ea2c2c3e4d2e96143376e26a9b",
+            "track_a_gates_sha256": "7a3b3573cac24bf3922c7294de56c9f17013da092bfcdb33fc663de934e9546e",
+            "track_a_summary": {
+              "point_estimate_pilot_passed": true,
+              "test_cases": 400,
+              "min_group_selective_accuracy": 0.962,
+              "min_group_coverage": 0.83,
+              "min_option_order_agreement": 0.991,
+              "max_option_order_mean_tv": 0.012,
+              "critical_error_false_confident": 1
+            }
+          },
+          "reason": "expected const 0, got 1"
+        },
+        {
+          "case": "accepted-without-acceptance-digest",
+          "schema": "confidence-fit.schema.json#/$defs/engineQualityStatus",
+          "document": {
+            "ready": true,
+            "calibrated": true,
+            "quality_accepted": true,
+            "model_identity_sha256": "ae572dcaf557d81d2926d0515579d1f7e86d7a6f88475b636c7c2ccd6586f730",
+            "calibration_fit_sha256": "b45daefde484b3509168b5cfc3a6963447de688ad082e69ab012e5b0cbc6440f",
+            "loaded_packs": [
+              "triage-ci-v1"
+            ]
+          },
+          "reason": "missing required property 'acceptance_sha256'"
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-013",
+      "profile": "placement-engine",
+      "schema": "evidence-bundle.schema.json",
+      "expect_valid": true,
+      "description": "A valid content-free EvidenceBundleV1. It carries digests, counters, coverage, and aggregate economics with explicit confidence labels. Offline verification checks the schema and the cross-field rules: no content-bearing keys or bearer credentials, a consistent run id, a complete confidence legend, coverage refs in decision order, increasing sequences, and consistent counters.",
+      "invariants": [
+        "evidence-content-free"
+      ],
+      "payload": [
+        {
+          "case": "content-free-bundle",
+          "document": {
+            "evidence_schema_version": 1,
+            "generated_from": {
+              "run_id": "run-0001",
+              "feed_version": "feed-2026-12-01",
+              "policy_digest": "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523",
+              "registry_digest": "sha256:86147356c6861c55b4925826ec6f9a8376014274667b3e861a4c76ace4a6174f",
+              "attribution_digest": null,
+              "owned_cost_digest": "sha256:3901750f4549c540044224df1e382d2eab8c1c474016391f0b6a12cfddebf899",
+              "passive_profile_digest": null,
+              "passive_input_digest": null
+            },
+            "disclosure": {
+              "complete": true,
+              "integrity_warnings": [],
+              "coverage_gaps": [],
+              "confidence_legend": [
+                {
+                  "confidence": "observed",
+                  "meaning": "Measured from recorded traffic."
+                },
+                {
+                  "confidence": "declared",
+                  "meaning": "Stated by operator configuration."
+                },
+                {
+                  "confidence": "canary-verified",
+                  "meaning": "Measured by an offline quality canary."
+                },
+                {
+                  "confidence": "unverified",
+                  "meaning": "Not verified by any source."
+                }
+              ]
+            },
+            "runs": [
+              {
+                "schema_version": 1,
+                "run_id": "run-0001",
+                "started_at_ms": 1764806399000,
+                "ended_at_ms": 1764806403000,
+                "clean_shutdown": true,
+                "accepted": 3,
+                "recorded": 3,
+                "dropped": 0,
+                "truncated": 0,
+                "unmapped": 0,
+                "unpriceable": 0,
+                "records_digest": "sha256:a94e7bcfcbed3c846d491d4f47c948e53a23908d480248b3ffe9e126e83ea865",
+                "segment_count": 1
+              }
+            ],
+            "decisions": [
+              {
+                "decision_ref": "d-000001",
+                "sequence": 1,
+                "observed_at_ms": 1764806400000,
+                "protocol": "embeddings",
+                "observation_source": "placement-api",
+                "coverage_status": "supported",
+                "coverage_reason": null,
+                "task_class": "mechanical",
+                "actual_supply_id": "public/mini",
+                "shadow_supply_id": "public/mini",
+                "actual_est_cost_usd": 0.005,
+                "shadow_est_cost_usd": 0.005,
+                "policy_exposure": "compliant"
+              },
+              {
+                "decision_ref": "d-000002",
+                "sequence": 2,
+                "observed_at_ms": 1764806401000,
+                "protocol": "chat-completions",
+                "observation_source": "placement-api",
+                "coverage_status": "supported",
+                "coverage_reason": null,
+                "task_class": "heavy-lifting",
+                "actual_supply_id": "public/frontier",
+                "shadow_supply_id": "local/qwen",
+                "actual_est_cost_usd": 0.0612,
+                "shadow_est_cost_usd": 0.00512,
+                "policy_exposure": "compliant"
+              },
+              {
+                "decision_ref": "d-000003",
+                "sequence": 3,
+                "observed_at_ms": 1764806402000,
+                "protocol": "chat-completions",
+                "observation_source": "placement-api",
+                "coverage_status": "supported",
+                "coverage_reason": null,
+                "task_class": "judgment",
+                "actual_supply_id": null,
+                "shadow_supply_id": null,
+                "actual_est_cost_usd": null,
+                "shadow_est_cost_usd": null,
+                "policy_exposure": "unknown"
+              }
+            ],
+            "coverage": {
+              "protocol_coverage": {
+                "total_inference_records": 3,
+                "supported_records": 3,
+                "unsupported_records": 0,
+                "complete": true,
+                "by_protocol": {
+                  "chat-completions": 2,
+                  "embeddings": 1
+                },
+                "by_source": {
+                  "placement-api": 3
+                },
+                "by_status": {
+                  "supported": 3
+                },
+                "by_reason": {}
+              },
+              "decisions": [
+                {
+                  "decision_ref": "d-000001",
+                  "coverage_status": "supported",
+                  "coverage_reason": null
+                },
+                {
+                  "decision_ref": "d-000002",
+                  "coverage_status": "supported",
+                  "coverage_reason": null
+                },
+                {
+                  "decision_ref": "d-000003",
+                  "coverage_status": "supported",
+                  "coverage_reason": null
+                }
+              ]
+            },
+            "aggregates": {
+              "complete": true,
+              "provenance": {
+                "attribution_digest": null,
+                "owned_cost_digest": "sha256:3901750f4549c540044224df1e382d2eab8c1c474016391f0b6a12cfddebf899",
+                "passive_profile_digest": null,
+                "passive_input_digest": null
+              },
+              "data_integrity": {
+                "run_id": "run-0001",
+                "accepted": 3,
+                "recorded": 3,
+                "dropped": 0,
+                "missing_sequences": 0,
+                "truncated": 0,
+                "unmapped": 0,
+                "unpriceable": 0,
+                "recovery_issues": 0,
+                "clean_shutdown": true
+              },
+              "protocol_coverage": {
+                "total_inference_records": 3,
+                "supported_records": 3,
+                "unsupported_records": 0,
+                "complete": true,
+                "by_protocol": {
+                  "chat-completions": 2,
+                  "embeddings": 1
+                },
+                "by_source": {
+                  "placement-api": 3
+                },
+                "by_status": {
+                  "supported": 3
+                },
+                "by_reason": {}
+              },
+              "attribution": {
+                "by_observation_source": {
+                  "placement-api": {
+                    "static_configured": 3,
+                    "attributed": 3,
+                    "missing": 0,
+                    "unknown_reference": 0,
+                    "ambiguous": 0,
+                    "model_mismatch": 0
+                  }
+                }
+              },
+              "generated_from_records": 3,
+              "ledger_state": "closed",
+              "window": [
+                1764806400000,
+                1764806402000
+              ],
+              "sovereignty": {
+                "actual_by_class": {
+                  "mechanical": {
+                    "value": 0.0,
+                    "confidence": "observed"
+                  },
+                  "heavy-lifting": {
+                    "value": 0.0,
+                    "confidence": "observed"
+                  }
+                },
+                "shadow_by_class": {
+                  "mechanical": {
+                    "value": 0.0,
+                    "confidence": "observed"
+                  },
+                  "heavy-lifting": {
+                    "value": 1.0,
+                    "confidence": "observed"
+                  }
+                },
+                "sovereignty_ratio_actual": {
+                  "value": 0.0,
+                  "confidence": "observed"
+                },
+                "sovereignty_ratio_shadow": {
+                  "value": 0.5,
+                  "confidence": "observed"
+                }
+              },
+              "counterfactual": {
+                "actual_cost_usd": {
+                  "value": 0.0662,
+                  "confidence": "observed"
+                },
+                "shadow_cost_usd": {
+                  "value": 0.01012,
+                  "confidence": "observed"
+                },
+                "all_frontier_cost_usd": {
+                  "value": 0.1224,
+                  "confidence": "declared"
+                },
+                "savings_vs_all_frontier_usd": {
+                  "value": 0.0562,
+                  "confidence": "declared"
+                },
+                "quality_parity": {
+                  "value": "unverified",
+                  "confidence": "unverified"
+                },
+                "has_frontier_reference": true
+              },
+              "tier_arbitrage": [
+                {
+                  "task_class": "heavy-lifting",
+                  "records": 1,
+                  "actual_cost_usd": {
+                    "value": 0.0612,
+                    "confidence": "observed"
+                  },
+                  "cheapest_clearing_rented_usd": {
+                    "value": 0.00512,
+                    "confidence": "observed"
+                  },
+                  "delta_usd": {
+                    "value": 0.05608,
+                    "confidence": "observed"
+                  }
+                }
+              ],
+              "policy_digests": [
+                "sha256:dbed79413b85b16955fb734b38c8468872898a7679792ae5a486be3fc8fd8523"
+              ],
+              "unplaceable": 1,
+              "unmapped_records": 0,
+              "unpriced_records": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-014",
+      "profile": "gateway-integrator",
+      "schema": null,
+      "check": "header-hygiene",
+      "expect_valid": true,
+      "description": "Gateway integrator invariant: client-supplied x-oips-* advisory headers from an untrusted peer are scrubbed before the trust boundary. A bearer credential crosses only as its sha256: digest. Trusted advisory headers build the stage and are stripped before upstream forwarding. A repeated or non-canonical advisory header is rejected.",
+      "invariants": [
+        "header-hygiene"
+      ],
+      "payload": [
+        {
+          "case": "untrusted-advisory-headers-scrubbed",
+          "document": {
+            "input": {
+              "route": "/v1/chat/completions",
+              "headers": [
+                [
+                  "authorization",
+                  "Bearer oips-synthetic-raw-key-0000000000000000"
+                ],
+                [
+                  "content-type",
+                  "application/json"
+                ],
+                [
+                  "x-oips-task-id",
+                  "spoofed-task"
+                ],
+                [
+                  "x-oips-step-id",
+                  "9"
+                ],
+                [
+                  "x-oips-signals",
+                  "[\"write\",\"test-passed\"]"
+                ],
+                [
+                  "X-OIPS-App",
+                  "spoofed-app"
+                ]
+              ],
+              "peer_trusted": false,
+              "est_input_tokens": 12000,
+              "est_output_tokens": 800,
+              "stage_route_id": "chat-stage"
+            },
+            "expected": {
+              "placement_request": {
+                "schema_version": 1,
+                "workload": {
+                  "route": "/v1/chat/completions",
+                  "api_key_digest": "sha256:cb91ee3d0c1fd4a2344e591d75c90294b6dac2d4c6118084c6c0aa01265b9ded"
+                },
+                "protocol": "chat-completions",
+                "est_input_tokens": 12000,
+                "est_output_tokens": 800
+              },
+              "upstream_headers": [
+                [
+                  "authorization",
+                  "Bearer oips-synthetic-raw-key-0000000000000000"
+                ],
+                [
+                  "content-type",
+                  "application/json"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "case": "trusted-peer-stage-forwarded-then-stripped",
+          "document": {
+            "input": {
+              "route": "/v1/chat/completions",
+              "headers": [
+                [
+                  "authorization",
+                  "Bearer oips-synthetic-raw-key-0000000000000000"
+                ],
+                [
+                  "content-type",
+                  "application/json"
+                ],
+                [
+                  "x-oips-team",
+                  "payments"
+                ],
+                [
+                  "x-oips-task-id",
+                  "ci-triage-42"
+                ],
+                [
+                  "x-oips-step-id",
+                  "2"
+                ],
+                [
+                  "x-oips-signals",
+                  "[\"write\"]"
+                ],
+                [
+                  "x-oips-context-tokens",
+                  "12000"
+                ]
+              ],
+              "peer_trusted": true,
+              "est_input_tokens": 12000,
+              "est_output_tokens": 800,
+              "stage_route_id": "chat-stage"
+            },
+            "expected": {
+              "placement_request": {
+                "schema_version": 1,
+                "workload": {
+                  "route": "/v1/chat/completions",
+                  "api_key_digest": "sha256:cb91ee3d0c1fd4a2344e591d75c90294b6dac2d4c6118084c6c0aa01265b9ded",
+                  "team": "payments"
+                },
+                "protocol": "chat-completions",
+                "est_input_tokens": 12000,
+                "est_output_tokens": 800,
+                "stage": {
+                  "route_id": "chat-stage",
+                  "task_id": "ci-triage-42",
+                  "step_id": 2,
+                  "signals": [
+                    "write"
+                  ],
+                  "context_tokens": 12000
+                }
+              },
+              "upstream_headers": [
+                [
+                  "authorization",
+                  "Bearer oips-synthetic-raw-key-0000000000000000"
+                ],
+                [
+                  "content-type",
+                  "application/json"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "case": "trusted-repeated-step-rejected",
+          "document": {
+            "input": {
+              "route": "/v1/chat/completions",
+              "headers": [
+                [
+                  "x-oips-task-id",
+                  "t-1"
+                ],
+                [
+                  "x-oips-step-id",
+                  "1"
+                ],
+                [
+                  "x-oips-step-id",
+                  "2"
+                ],
+                [
+                  "x-oips-signals",
+                  "[]"
+                ]
+              ],
+              "peer_trusted": true,
+              "est_input_tokens": 1,
+              "est_output_tokens": 1,
+              "stage_route_id": "chat-stage"
+            },
+            "expected": {
+              "reject": true
+            }
+          }
+        },
+        {
+          "case": "trusted-unknown-signal-rejected",
+          "document": {
+            "input": {
+              "route": "/v1/chat/completions",
+              "headers": [
+                [
+                  "x-oips-task-id",
+                  "t-1"
+                ],
+                [
+                  "x-oips-step-id",
+                  "1"
+                ],
+                [
+                  "x-oips-signals",
+                  "[\"deploy\"]"
+                ]
+              ],
+              "peer_trusted": true,
+              "est_input_tokens": 1,
+              "est_output_tokens": 1,
+              "stage_route_id": "chat-stage"
+            },
+            "expected": {
+              "reject": true
+            }
+          }
+        },
+        {
+          "case": "no-credential-no-digest",
+          "document": {
+            "input": {
+              "route": "/v1/embeddings",
+              "headers": [
+                [
+                  "content-type",
+                  "application/json"
+                ]
+              ],
+              "peer_trusted": false,
+              "est_input_tokens": 50000,
+              "est_output_tokens": 0,
+              "stage_route_id": "chat-stage"
+            },
+            "expected": {
+              "placement_request": {
+                "schema_version": 1,
+                "workload": {
+                  "route": "/v1/embeddings"
+                },
+                "protocol": "embeddings",
+                "est_input_tokens": 50000,
+                "est_output_tokens": 0
+              },
+              "upstream_headers": [
+                [
+                  "content-type",
+                  "application/json"
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "OIPS-TC-015",
+      "profile": "system1-engine",
+      "schema": null,
+      "check": "economic-calibration",
+      "expect_valid": true,
+      "description": "Economic calibration invariant: the closed-form break-even threshold p* = R / (1 + R) gives {0.5, 0.75, 0.9, 0.95} for R in {1, 3, 9, 19}, and non-positive ratios or costs are rejected. Effective confidence controls are the per-field max(default, caller, fitted): no layer can weaken another.",
+      "invariants": [
+        "economic-calibration",
+        "controls-dominance"
+      ],
+      "live_check": "certify-system1 LIVE-S03",
+      "payload": [
+        {
+          "case": "p-star-R-1",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": 1,
+            "expected_p_star": 0.5
+          }
+        },
+        {
+          "case": "p-star-R-3",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": 3,
+            "expected_p_star": 0.75
+          }
+        },
+        {
+          "case": "p-star-R-9",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": 9,
+            "expected_p_star": 0.9
+          }
+        },
+        {
+          "case": "p-star-R-19",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": 19,
+            "expected_p_star": 0.95
+          }
+        },
+        {
+          "case": "p-star-from-costs",
+          "document": {
+            "kind": "p-star-costs",
+            "switch_error_cost": 0.09,
+            "efficient_saving": 0.01,
+            "expected_p_star": 0.9
+          }
+        },
+        {
+          "case": "ratio-zero-rejected",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": 0,
+            "expect_error": true
+          }
+        },
+        {
+          "case": "ratio-negative-rejected",
+          "document": {
+            "kind": "p-star-ratio",
+            "ratio": -3,
+            "expect_error": true
+          }
+        },
+        {
+          "case": "cost-zero-rejected",
+          "document": {
+            "kind": "p-star-costs",
+            "switch_error_cost": 1,
+            "efficient_saving": 0,
+            "expect_error": true
+          }
+        },
+        {
+          "case": "fitted-dominates",
+          "document": {
+            "kind": "controls-dominance",
+            "default": {
+              "minimum_top_probability": 0.6,
+              "minimum_margin": 0.1
+            },
+            "caller": {
+              "minimum_top_probability": 0.5,
+              "minimum_margin": 0.05
+            },
+            "fitted": {
+              "minimum_top_probability": 0.8,
+              "minimum_margin": 0.2
+            },
+            "expected_effective": {
+              "minimum_top_probability": 0.8,
+              "minimum_margin": 0.2
+            }
+          }
+        },
+        {
+          "case": "caller-tightens",
+          "document": {
+            "kind": "controls-dominance",
+            "default": {
+              "minimum_top_probability": 0.6,
+              "minimum_margin": 0.1
+            },
+            "caller": {
+              "minimum_top_probability": 0.9,
+              "minimum_margin": 0.3
+            },
+            "fitted": {
+              "minimum_top_probability": 0.8,
+              "minimum_margin": 0.2
+            },
+            "expected_effective": {
+              "minimum_top_probability": 0.9,
+              "minimum_margin": 0.3
+            }
+          }
+        },
+        {
+          "case": "per-field-max",
+          "document": {
+            "kind": "controls-dominance",
+            "default": {
+              "minimum_top_probability": 0.7,
+              "minimum_margin": 0.2
+            },
+            "caller": {
+              "minimum_top_probability": 0.5,
+              "minimum_margin": 0.3
+            },
+            "fitted": {
+              "minimum_top_probability": 0.8,
+              "minimum_margin": 0.1
+            },
+            "expected_effective": {
+              "minimum_top_probability": 0.8,
+              "minimum_margin": 0.3
+            }
+          }
+        },
+        {
+          "case": "caller-cannot-weaken",
+          "document": {
+            "kind": "controls-dominance",
+            "default": {
+              "minimum_top_probability": 0.75,
+              "minimum_margin": 0.15
+            },
+            "caller": {
+              "minimum_top_probability": 0.0,
+              "minimum_margin": 0.0
+            },
+            "fitted": null,
+            "expected_effective": {
+              "minimum_top_probability": 0.75,
+              "minimum_margin": 0.15
+            }
+          }
+        },
+        {
+          "case": "out-of-range-caller-rejected",
+          "document": {
+            "kind": "controls-dominance",
+            "default": {
+              "minimum_top_probability": 0.75,
+              "minimum_margin": 0.15
+            },
+            "caller": {
+              "minimum_top_probability": 1.2,
+              "minimum_margin": 0.0
+            },
+            "fitted": null,
+            "expect_error": true
+          }
+        }
+      ]
+    }
+  ]
+}
