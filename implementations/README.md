@@ -24,7 +24,7 @@ rules are the same.
 | --- | --- |
 | `DecisionPackV1.signal_map` | Tack `bowline_signal_map` |
 | Pack response `signals` / `signal_question_id` | Tack `bowline_signals` / `bowline_signal_question_id` |
-| Decision `status` (`selected` / `uncertain`) | Tack v1.0.0 `Selected` / `Uncertain` (lowercase OIPS alignment planned for v1.1) |
+| Decision `status` (flat `"status": "selected", "label": "..."`) | Tack v1.0.0 nested object `"status": {"status": "selected", "label": "..."}` (flat OIPS v1 alignment planned) |
 | `confidence-fit-v1` | Tack `tack-confidence-fit-v1` |
 | `calibration-v1` | Tack `tack-calibration-v1` |
 | `confidence-selection-v1` | Tack `tack-confidence-selection-v1` |
