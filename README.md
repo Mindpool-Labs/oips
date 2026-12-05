@@ -25,6 +25,28 @@ tests for three kinds of component:
                                   └──────────────────────────────┘
 ```
 
+## Why OIPS? Real-World Use Cases
+
+Most AI routers inspect raw prompts (failing security review in regulated environments) or switch
+models mid-session without accounting for prompt-cache rebuilds (silently increasing spend). OIPS
+solves three concrete problems — see [`docs/USE-CASES.md`](docs/USE-CASES.md) for full walkthroughs:
+
+1. **Regulated Enterprise & Public-Sector Gateways**: Gateways (Envoy `ext_proc`, LiteLLM, Bowline)
+   scrub untrusted client `x-oips-*` headers, hash API keys to `sha256:...`, and send **zero prompt
+   or response content** to `POST /v1/placement/decision`.
+2. **Coding-Agent Prompt-Cache Economics**: Break-even switch hysteresis (`Spec 02`) holds warm
+   sessions when cache-rebuild penalties exceed per-turn savings, backed by auditable
+   content-free `evidence-bundle` metrics.
+3. **Sub-100ms Local Triage Without Silent Misroutes**: Calibrated local System 1 engines
+   (`44–87 ms` p50 on Apple Silicon) fail closed (`uncertain` → escalation) with **0 false-confident
+   critical errors** (`OIPS-TC-012`).
+
+**Try the 60-second zero-dependency demo:**
+
+```sh
+python3 examples/quickstart-demo/run_demo.py
+```
+
 ## Core Invariants
 
 1. **Content-free.** Placement requests and evidence carry no prompts, responses, or raw

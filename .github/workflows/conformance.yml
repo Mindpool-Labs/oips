@@ -45,3 +45,9 @@ jobs:
 
       - name: Run LiteLLM gateway-integrator reference adapter tests
         run: python -m unittest discover -s implementations/litellm -v
+
+      - name: Run Envoy ext_proc gateway-integrator reference adapter tests
+        run: python -m unittest discover -s implementations/envoy-ext-proc -v
+
+      - name: Run 60-second quickstart demo
+        run: python examples/quickstart-demo/run_demo.py

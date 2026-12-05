@@ -12,7 +12,7 @@ To add an implementation, open a pull request that adds a row and links its repo
 | Bowline | Content-free placement and control plane | `placement-engine` | Serves `POST /v1/placement/decision`. Its golden vectors can drive `certify-placement --golden`. |
 | Tack | Local System 1 decision engine | `system1-engine` | Serves `GET /health`, `POST /v1/decide`, and `POST /v1/pack/{pack_id}` over a Unix socket or loopback HTTP. Passes live `certify-system1` (`conformant=true`) with `--oips-v1`. |
 | [LiteLLM integration example](litellm/README.md) | Gateway hook calling a placement engine | `gateway-integrator` | Pure-stdlib hook (`implementations/litellm/`) converting bearer keys to `api_key_digest`, scrubbing untrusted advisory headers, and failing closed. |
-| Envoy integration example | `ext_proc` service calling a placement engine | `gateway-integrator` | Scrubs client advisory headers at the edge before authorization. |
+| [Envoy integration example](envoy-ext-proc/README.md) | `ext_proc` service calling a placement engine | `gateway-integrator` | Async `grpc.aio` + stdlib core (`implementations/envoy-ext-proc/`) scrubbing client advisory headers and HTTP/2 trailers at the edge. |
 
 ## Wire Name Mapping
 

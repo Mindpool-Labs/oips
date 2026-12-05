@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0
+# Minimal Envoy bootstrap for the OIPS ext_proc adapter (non-normative).
+# Check it with: envoy --mode validate -c envoy.yaml
+static_resources:
+  listeners:
+    - name: llm_gateway
+      # Loopback only. Before you expose this listener on another interface, add a
+      # transport_socket with envoy.transport_sockets.tls (DownstreamTlsContext) to the
+      # filter chain. Without it, prompts and client bearer keys cross the network in cleartext.
+      address:
+        socket_address: { address: 127.0.0.1, port_value: 8080 }
+      # Bounds the BUFFERED request body. Keep it equal to OIPS_EXT_PROC_MAX_BODY_BYTES.
+      per_connection_buffer_limit_bytes: 8388608
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: llm_gateway
+                # source.address is then the TCP peer, never a value from x-forwarded-for.
+                use_remote_address: true
+                xff_num_trusted_hops: 0
+                route_config:
+                  virtual_hosts:
+                    - name: llm
+                      domains: ["*"]
+                      routes:
+                        - match: { prefix: "/" }
+                          route: { cluster: llm_upstream }
+                http_filters:
+                  # First in the chain: scrubbing happens before authorization and routing.
+                  - name: envoy.filters.http.ext_proc
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
+                      grpc_service:
+                        envoy_grpc: { cluster_name: oips_ext_proc }
+                      # The processor must run: if it fails, x-oips-* headers are not scrubbed.
+                      failure_mode_allow: false
+                      # Larger than the 0.2 s placement deadline.
+                      message_timeout: 0.5s
+                      request_attributes: ["source.address"]
+                      processing_mode:
+                        request_header_mode: SEND
+                        request_body_mode: BUFFERED
+                        # HTTP/2 clients can send trailers; the processor scrubs them too.
+                        request_trailer_mode: SEND
+                        response_header_mode: SKIP
+                        response_body_mode: NONE
+                        response_trailer_mode: SKIP
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: oips_ext_proc
+      type: STATIC
+      connect_timeout: 0.25s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: oips_ext_proc
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  # With OIPS_TRUSTED_PEERS set, authenticate this hop: any local process can
+                  # reach a loopback TCP port. Replace socket_address with
+                  # pipe: { path: /run/oips/ext_proc.sock } and start the processor with
+                  # OIPS_EXT_PROC_LISTEN=unix:/run/oips/ext_proc.sock, or use mTLS.
+                  address:
+                    socket_address: { address: 127.0.0.1, port_value: 50051 }
+
+    - name: llm_upstream
+      type: STATIC
+      connect_timeout: 1s
+      load_assignment:
+        cluster_name: llm_upstream
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: 127.0.0.1, port_value: 8000 }
