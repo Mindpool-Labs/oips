@@ -42,3 +42,6 @@ jobs:
 
       - name: Run OIPS conformance test suite
         run: pytest -q conformance/tests
+
+      - name: Run LiteLLM gateway-integrator reference adapter tests
+        run: python -m unittest discover -s implementations/litellm -v
